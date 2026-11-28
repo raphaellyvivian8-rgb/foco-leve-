@@ -1,0 +1,968 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Foco Leve</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap">
+<style>
+/* Layout: uma coluna estreita, uma coisa de cada vez. Abas no topo, timer fixo embaixo. */
+:root {
+  --bg: #F2F6F5;
+  --surface: #FFFFFF;
+  --line: #D9E3E1;
+  --fg: #19292A;
+  --muted: #55696A;
+  --accent: #17756A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DDF0EC;
+  --warm: #B85A1E;
+  --warm-soft: #FBE9DC;
+  --font-display: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121A19; --surface: #1A2423; --line: #2B3A38; --fg: #E6EFED; --muted: #9DB1AE;
+    --accent: #4FC3AE; --accent-ink: #0B1F1C; --accent-soft: #1E3532; --warm: #F2A56B; --warm-soft: #3A2A1E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121A19; --surface: #1A2423; --line: #2B3A38; --fg: #E6EFED; --muted: #9DB1AE;
+  --accent: #4FC3AE; --accent-ink: #0B1F1C; --accent-soft: #1E3532; --warm: #F2A56B; --warm-soft: #3A2A1E;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.has-timer { padding-bottom: 150px; }
+.app { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.25; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+.sub { color: var(--muted); text-transform: capitalize; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.tabs { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+.tab { border: 0; background: transparent; padding: 12px 6px; border-radius: 10px; font-weight: 700; color: var(--muted); min-height: 48px; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.panel { display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.now { background: var(--accent-soft); border-color: transparent; }
+.now h2 { font-size: 1.4rem; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 16px; min-height: 46px; font-weight: 700; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.warm { background: var(--warm-soft); color: var(--warm); border-color: transparent; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 8px 10px; min-height: 40px; }
+.btn.sm { min-height: 40px; padding: 6px 12px; font-size: 0.9rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.grow > * { flex: 1 1 auto; }
+
+input[type="text"], input[type="number"], input[type="time"], select {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; width: 100%; min-width: 0;
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 140px; }
+.field > span { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+
+.bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+
+ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ul.list > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; row-gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+.acts { grid-column: 2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.acts .btn.ghost { margin-left: auto; }
+.acts input.mins { width: 76px; flex: none; }
+@media (min-width: 560px) { ul.list > li { grid-template-columns: 32px minmax(0, 1fr) auto; } .acts { grid-column: 3; flex-wrap: nowrap; } }
+ul.list > li:first-child { border-top: 0; }
+.check { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; display: grid; place-items: center; padding: 0; color: var(--accent-ink); font-weight: 700; }
+.check[aria-checked="true"] { background: var(--accent); }
+.item-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.done .item-text { text-decoration: line-through; color: var(--muted); }
+.tag { font-size: 0.75rem; background: var(--warm-soft); color: var(--warm); padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.mins { width: 84px; flex: none; min-height: 40px; padding: 6px 8px; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-weight: 700; min-height: 42px; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.result { background: var(--accent-soft); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.result .big { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+ol.steps { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 6px; }
+ol.steps li::marker { color: var(--accent); font-weight: 700; }
+.num { font-variant-numeric: tabular-nums; }
+
+.timer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.timer-in { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.timer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.timer-time { font-family: var(--font-display); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--warm); }
+.timer-label { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.timer .bar > i { background: var(--warm); }
+.empty { color: var(--muted); padding: 6px 0; }
+
+.btn:disabled { opacity: 0.45; cursor: default; }
+.pm { flex: none; min-width: 46px; font-size: 1.1rem; padding: 6px 10px; min-height: 46px; }
+.eqbox { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow-x: auto; font-family: var(--font-display); font-size: 1.2rem; font-variant-numeric: tabular-nums; line-height: 1.6; }
+.eqline { overflow-wrap: anywhere; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 0.95em; line-height: 1.35; }
+.frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 8px 2px; }
+.frac > span:last-child { padding: 2px 8px 0; }
+.reshl { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 10px 14px; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; overflow-wrap: anywhere; }
+.why { font-size: 1.15rem; }
+.authbox { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; overflow: auto; }
+.authbox .card { width: 100%; max-width: 420px; margin-top: 6vh; }
+input[type="email"], input[type="password"] { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; width: 100%; min-width: 0; }
+.authmsg { color: var(--warm); min-height: 1.4em; }
+.exlist { display: flex; flex-direction: column; gap: 14px; }
+.ex { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ex summary { cursor: pointer; font-weight: 700; color: var(--accent); min-height: 40px; display: flex; align-items: center; }
+.ex details[open] summary { margin-bottom: 8px; }
+.bigbtn { min-height: 56px; font-size: 1.1rem; }
+.allsteps { gap: 22px; }
+.allsteps > li { display: flex; flex-direction: column; gap: 10px; }
+.allsteps h3 { font-size: 1.05rem; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+@media (max-width: 420px) { h1 { font-size: 1.45rem; } .tab { font-size: 0.8rem; padding: 12px 2px; } .eqbox { font-size: 1.05rem; } }
+</style>
+
+<div id="authBox" class="authbox" hidden>
+  <div class="card">
+    <h2>Entrar no Foco Leve</h2>
+    <p class="muted">Entre para salvar suas contas recentes e suas preferências.</p>
+    <button class="btn primary bigbtn" data-act="gLogin">Entrar com Google</button>
+    <label class="field"><span>Email</span><input type="email" id="authMail" autocomplete="email"></label>
+    <label class="field"><span>Senha</span><input type="password" id="authPass" autocomplete="current-password"></label>
+    <p class="authmsg small" id="authMsg" role="alert"></p>
+    <div class="row grow"><button class="btn primary" data-act="eLogin">Entrar</button><button class="btn" data-act="eSignup">Criar conta</button></div>
+  </div>
+</div>
+<div class="app">
+  <header>
+    <h1>Foco Leve</h1>
+    <p class="muted">Matemática sem pressa, um passo por vez.</p><p id="dateLine" hidden></p>
+    <div class="seg" id="themeSeg" role="group" aria-label="Tema da interface" style="margin-top:12px"><button class="chip" data-act="theme" data-t="auto" aria-pressed="true">Automático</button><button class="chip" data-act="theme" data-t="light" aria-pressed="false">Claro</button><button class="chip" data-act="theme" data-t="dark" aria-pressed="false">Escuro</button></div>
+    <div class="row" id="userBar" hidden style="margin-top:8px"><span class="small muted" id="userMail"></span><button class="btn ghost sm" data-act="logout">Sair</button></div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" data-act="tab" data-tab="hoje" id="tab-hoje">Hoje</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="dividir" id="tab-dividir">Quebrar</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="contas" id="tab-contas">Contas</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="mat" id="tab-mat">Matemática</button>
+  </nav>
+  <main id="view" class="panel"></main>
+</div>
+
+<div class="timer" id="timer" hidden>
+  <div class="timer-in">
+    <div class="timer-top">
+      <span class="timer-label" id="tLabel"></span>
+      <span class="timer-time" id="tTime" role="timer" aria-live="off">25:00</span>
+    </div>
+    <div class="bar"><i id="tFill" style="width:100%"></i></div>
+    <p class="small muted" id="tMsg" hidden></p>
+    <div class="row">
+      <button class="btn primary sm" id="tPause" data-act="tpause">Pausar</button>
+      <button class="btn sm" data-act="tplus">+5 min</button>
+      <button class="btn sm" id="tDone" data-act="tdone">Concluir</button>
+      <button class="btn ghost sm" data-act="tstop">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== CONFIGURAÇÃO: cole aqui os dados do seu projeto Firebase (Configurações do projeto > Seus apps > Web) ===== */
+window.FL_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyA1e7hW8OkuKDpgSABE7qcsU9tqo2x9QwE",
+    authDomain: "foco-leve.firebaseapp.com",
+    projectId: "foco-leve",
+    appId: "1:987531149852:web:9fe3e92ebe532de58c55d9"
+  },
+  aiUrl: ""
+};
+</script>
+<script>
+(function () {
+  var KEY = 'foco-leve-v1';
+  var uid = 0;
+  function nid() { return 'i' + Date.now().toString(36) + (uid++); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function $(s) { return document.querySelector(s); }
+
+  var TEMPLATES = {
+    'Arrumar o quarto': [['Juntar as roupas do chão', 5], ['Colocar a roupa suja no cesto', 3], ['Arrumar a cama', 5], ['Guardar o que está fora do lugar', 10], ['Passar pano ou aspirar', 10]],
+    'Estudar para a prova': [['Separar caderno e materiais', 5], ['Ler o resumo do conteúdo', 20], ['Resolver 5 exercícios', 25], ['Anotar as dúvidas', 5], ['Revisar os erros', 15]],
+    'Lavar a roupa': [['Separar por cor', 5], ['Colocar na máquina', 5], ['Estender no varal', 10], ['Recolher e dobrar', 15]],
+    'Escrever um trabalho': [['Definir o tema em uma frase', 5], ['Listar 3 tópicos principais', 10], ['Escrever a introdução', 20], ['Escrever cada tópico', 25], ['Revisar e conferir as fontes', 15]]
+  };
+  function fromTemplate(name) {
+    return { title: name, steps: TEMPLATES[name].map(function (p) { return { id: nid(), text: p[0], mins: p[1], done: false }; }) };
+  }
+
+  function load() { try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ tasks: S.tasks, big: S.big })); } catch (e) {} }
+
+  var saved = load();
+  var S = saved && saved.tasks && saved.big ? saved : {
+    tasks: [
+      { id: nid(), text: 'Responder as mensagens do trabalho', mins: 15, done: false, example: true },
+      { id: nid(), text: 'Pagar a conta de luz', mins: 10, done: false, example: true },
+      { id: nid(), text: 'Beber um copo de água', mins: 1, done: true, example: true }
+    ],
+    big: fromTemplate('Arrumar o quarto')
+  };
+  S.tab = 'mat';
+  S.calc = 'passos';
+  S.calcVals = {};
+  S.ia = null;
+  S.mat = { topic: 'ia', iaq: '', step: 0, all: false, vals: { qa: '1', qb: '-5', qc: '6', la: '3', lb: '5', lc: '20', ra: '4', rb: '12', rc: '10', rmode: 'direta' } };
+
+  /* ---------- formatação ---------- */
+  function fmt(n, max) {
+    if (!isFinite(n)) return '—';
+    var d = max === undefined ? 2 : max, f = Math.pow(10, d);
+    n = Math.round(Number(n) * f) / f;
+    if (n === 0) n = 0;
+    return n.toLocaleString('pt-BR', { maximumFractionDigits: d }).replace('-', '−');
+  }
+  function money(n) { return Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function fmtMin(m) {
+    m = Math.round(m);
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60), r = m % 60;
+    return r ? h + ' h ' + r + ' min' : h + ' h';
+  }
+  function num(s) {
+    if (s === undefined || s === null) return NaN;
+    s = String(s).trim().replace(/\s/g, '').replace(/−/g, '-');
+    if (!s) return NaN;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    var v = Number(s);
+    return isFinite(v) ? v : NaN;
+  }
+
+  /* ---------- timer ---------- */
+  var T = { active: false, running: false, label: '', total: 0, left: 0, end: 0, ref: null, iv: null, finished: false };
+  function beep() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      var ctx = new C();
+      [0, 0.25, 0.5].forEach(function (d) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 660; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.15, ctx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.2);
+        o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.22);
+      });
+    } catch (e) {}
+  }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function renderTimer() {
+    var el = $('#timer');
+    el.hidden = !T.active;
+    document.body.classList.toggle('has-timer', T.active);
+    if (!T.active) return;
+    $('#tLabel').textContent = T.label;
+    $('#tTime').textContent = mmss(T.left);
+    $('#tFill').style.width = (T.total ? (T.left / T.total) * 100 : 0) + '%';
+    $('#tPause').textContent = T.running ? 'Pausar' : (T.finished ? 'Mais 5 min' : 'Continuar');
+    $('#tPause').setAttribute('data-act', T.finished ? 'tplus' : 'tpause');
+    $('#tDone').hidden = !T.ref;
+    var msg = $('#tMsg');
+    msg.hidden = !T.finished;
+    msg.textContent = T.finished ? 'O tempo acabou. Você terminou? Se não, dá para continuar mais um pouco.' : '';
+  }
+  function tick() {
+    if (!T.running) return;
+    T.left = Math.max(0, Math.round((T.end - Date.now()) / 1000));
+    if (T.left === 0) { T.running = false; T.finished = true; clearInterval(T.iv); beep(); }
+    renderTimer();
+  }
+  function startTimer(label, mins, ref) {
+    clearInterval(T.iv);
+    T.active = true; T.running = true; T.finished = false;
+    T.label = label; T.total = mins * 60; T.left = T.total; T.end = Date.now() + T.left * 1000; T.ref = ref || null;
+    T.iv = setInterval(tick, 500);
+    renderTimer();
+  }
+  function stopTimer() { clearInterval(T.iv); T.active = false; T.running = false; T.finished = false; renderTimer(); }
+
+  /* ---------- aba Hoje ---------- */
+  function viewHoje() {
+    var tasks = S.tasks, done = tasks.filter(function (t) { return t.done; }).length;
+    var next = tasks.filter(function (t) { return !t.done; })[0];
+    var pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+    var hasEx = tasks.some(function (t) { return t.example; });
+    var h = '';
+    if (next) {
+      h += '<section class="card now"><span class="label">Agora, só isto</span><h2>' + esc(next.text) + '</h2>' +
+        '<div class="row"><button class="btn primary" data-act="focusTask" data-id="' + next.id + '">Começar ' + (next.mins || 25) + ' min</button>' +
+        '<button class="btn" data-act="toggleTask" data-id="' + next.id + '">Já fiz</button></div></section>';
+    } else {
+      h += '<section class="card now"><span class="label">Tudo certo</span><h2>' + (tasks.length ? 'Você terminou a lista de hoje.' : 'Nada na lista ainda. Adicione a primeira tarefa.') + '</h2></section>';
+    }
+    h += '<section class="card"><h2>Lista do dia</h2>' +
+      '<div class="row" style="gap:12px"><div class="bar" style="flex:1"><i style="width:' + pct + '%"></i></div><span class="small muted num">' + done + ' de ' + tasks.length + '</span></div>' +
+      '<form id="taskForm" class="row grow" autocomplete="off">' +
+      '<div class="field" style="flex:3 1 200px"><span>Nova tarefa</span><input type="text" id="taskText" placeholder="Ex.: ligar para o dentista" required></div>' +
+      '<div class="field" style="flex:1 1 90px"><span>Minutos</span><input type="number" id="taskMins" min="1" max="240" placeholder="25"></div>' +
+      '<button class="btn primary" type="submit" style="flex:none;align-self:flex-end">Adicionar</button></form>';
+    if (tasks.length) {
+      h += '<ul class="list">';
+      tasks.forEach(function (t) {
+        h += '<li class="' + (t.done ? 'done' : '') + '">' +
+          '<button class="check" role="checkbox" aria-checked="' + t.done + '" aria-label="Marcar como feita" data-act="toggleTask" data-id="' + t.id + '">' + (t.done ? '✓' : '') + '</button>' +
+          '<span class="item-text">' + esc(t.text) + (t.example ? '<span class="tag">exemplo</span>' : '') + '<br><span class="small muted">' + (t.mins ? fmtMin(t.mins) : 'sem tempo definido') + '</span></span>' +
+          '<div class="acts">' + (t.done ? '' : '<button class="btn sm" data-act="focusTask" data-id="' + t.id + '">Foco</button>') +
+          '<button class="btn ghost sm" aria-label="Remover" data-act="delTask" data-id="' + t.id + '">✕</button></div></li>';
+      });
+      h += '</ul>';
+    } else { h += '<p class="empty">A lista está vazia.</p>'; }
+    if (hasEx) h += '<div><button class="btn ghost sm" data-act="clearExamples">Remover os exemplos</button></div>';
+    h += '</section>';
+    return h;
+  }
+
+  /* ---------- aba Dividir tarefa ---------- */
+  function bigTotals() {
+    var total = 0, left = 0, done = 0;
+    S.big.steps.forEach(function (s) { total += s.mins || 0; if (s.done) done++; else left += s.mins || 0; });
+    return { total: total, left: left, done: done, n: S.big.steps.length };
+  }
+  function viewDividir() {
+    var b = S.big, t = bigTotals();
+    var pct = t.n ? Math.round((t.done / t.n) * 100) : 0;
+    var h = '<section class="card"><h2>Quebre a tarefa grande</h2>' +
+      '<p class="muted">Escreva a tarefa e divida em passos pequenos, cada um com um tempo. Um passo bom cabe em até 25 minutos.</p>' +
+      '<div class="field"><span>Tarefa grande</span><input type="text" id="bigTitle" value="' + esc(b.title) + '" placeholder="Ex.: preparar a apresentação"></div>' +
+      '<div><span class="label">Ou comece por um modelo</span><div class="seg" style="margin-top:8px">';
+    Object.keys(TEMPLATES).forEach(function (n) { h += '<button class="chip" data-act="template" data-name="' + esc(n) + '">' + esc(n) + '</button>'; });
+    h += '</div></div></section>';
+
+    h += '<section class="card"><div class="row" style="justify-content:space-between"><h2>Passos</h2><span class="small muted num" id="bigSum">' + t.done + ' de ' + t.n + ' feitos · faltam ' + fmtMin(t.left) + ' · total ' + fmtMin(t.total) + '</span></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+    if (b.steps.length) {
+      h += '<ul class="list">';
+      b.steps.forEach(function (s) {
+        h += '<li class="' + (s.done ? 'done' : '') + '">' +
+          '<button class="check" role="checkbox" aria-checked="' + s.done + '" aria-label="Marcar passo como feito" data-act="toggleStep" data-id="' + s.id + '">' + (s.done ? '✓' : '') + '</button>' +
+          '<span class="item-text">' + esc(s.text) + '</span>' +
+          '<div class="acts"><input class="mins" type="number" min="1" max="240" value="' + (s.mins || '') + '" aria-label="Minutos do passo" data-step="' + s.id + '"><span class="small muted">min</span>' +
+          (s.done ? '' : '<button class="btn sm" data-act="focusStep" data-id="' + s.id + '">Foco</button>') +
+          '<button class="btn ghost sm" aria-label="Remover passo" data-act="delStep" data-id="' + s.id + '">✕</button></div></li>';
+      });
+      h += '</ul>';
+    } else { h += '<p class="empty">Ainda sem passos. Adicione o primeiro abaixo, o menor possível.</p>'; }
+    h += '<form id="stepForm" class="row grow" autocomplete="off">' +
+      '<div class="field" style="flex:3 1 200px"><span>Novo passo</span><input type="text" id="stepText" placeholder="Ex.: abrir o arquivo e escrever o título" required></div>' +
+      '<div class="field" style="flex:1 1 90px"><span>Minutos</span><input type="number" id="stepMins" min="1" max="240" placeholder="10"></div>' +
+      '<button class="btn primary" type="submit" style="flex:none;align-self:flex-end">Adicionar</button></form>' +
+      '<div class="row"><button class="btn warm" data-act="sendToday">Enviar os passos para Hoje</button><button class="btn ghost sm" data-act="clearBig">Limpar tudo</button></div></section>';
+    return h;
+  }
+
+  /* ---------- aba Contas ---------- */
+  var CALCS = [['passos', 'Passo a passo'], ['pct', 'Porcentagem'], ['conta', 'Dividir conta'], ['tempo', 'Tempo']];
+  function viewContas() {
+    var h = '<section class="card"><h2>Contas sem pressa</h2><p class="muted">Mostro cada etapa da conta, uma linha por vez.</p><div class="seg">';
+    CALCS.forEach(function (c) { h += '<button class="chip" aria-pressed="' + (S.calc === c[0]) + '" data-act="calc" data-mode="' + c[0] + '">' + c[1] + '</button>'; });
+    h += '</div></section><section class="card" id="calcForm">' + calcForm() + '</section><section id="calcOut"></section>';
+    return h;
+  }
+  function inp(id, label, ph, extra) {
+    var v = S.calcVals[id]; if (v === undefined) v = '';
+    return '<label class="field"><span>' + label + '</span><input type="text" inputmode="decimal" id="' + id + '" value="' + esc(v) + '" placeholder="' + (ph || '') + '" ' + (extra || '') + '></label>';
+  }
+  function calcForm() {
+    var m = S.calc;
+    if (m === 'passos') {
+      var op = S.calcVals.op || '+';
+      var h = '<div class="row grow">' + inp('a', 'Primeiro número', '47') +
+        '<label class="field" style="flex:0 1 110px"><span>Operação</span><select id="op">';
+      [['+', '+ somar'], ['-', '− subtrair'], ['*', '× multiplicar'], ['/', '÷ dividir']].forEach(function (o) { h += '<option value="' + o[0] + '"' + (op === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; });
+      h += '</select></label>' + inp('b', 'Segundo número', '38') + '</div>';
+      return h;
+    }
+    if (m === 'pct') {
+      var k = S.calcVals.kind || 'de';
+      var h2 = '<label class="field"><span>O que você quer saber?</span><select id="kind">';
+      [['de', 'Quanto é X% de um valor'], ['quanto', 'X é quantos % de um valor'], ['desc', 'Preço com desconto de X%']].forEach(function (o) { h2 += '<option value="' + o[0] + '"' + (k === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; });
+      h2 += '</select></label><div class="row grow">';
+      if (k === 'quanto') h2 += inp('x', 'Valor parcial (X)', '30') + inp('y', 'Valor total', '200');
+      else if (k === 'desc') h2 += inp('x', 'Desconto (%)', '15') + inp('y', 'Preço (R$)', '200');
+      else h2 += inp('x', 'Porcentagem (%)', '15') + inp('y', 'Valor', '200');
+      return h2 + '</div>';
+    }
+    if (m === 'conta') {
+      return '<div class="row grow">' + inp('total', 'Total da conta (R$)', '180') + inp('pessoas', 'Pessoas', '4') + inp('gorjeta', 'Gorjeta (%)', '10') + '</div>';
+    }
+    return '<h3>Que horas termina?</h3><div class="row grow"><label class="field"><span>Começa às</span><input type="time" id="inicio" value="' + esc(S.calcVals.inicio || '19:30') + '"></label>' + inp('dur', 'Dura (minutos)', '45') + '</div>' +
+      '<h3 style="margin-top:6px">Minutos em horas</h3><div class="row grow">' + inp('conv', 'Minutos', '135') + '</div>';
+  }
+  function li(items) { return '<ol class="steps">' + items.map(function (s) { return '<li class="num">' + s + '</li>'; }).join('') + '</ol>'; }
+  function out(big, steps, note) {
+    return '<div class="result"><span class="label">Resposta</span><div class="big num">' + big + '</div>' +
+      (steps && steps.length ? '<span class="label">Como chegar lá</span>' + li(steps) : '') +
+      (note ? '<p class="small muted">' + note + '</p>' : '') + '</div>';
+  }
+  function parts(n) {
+    var s = String(n), r = [];
+    for (var i = 0; i < s.length; i++) { var d = Number(s[i]); if (d) r.push(d * Math.pow(10, s.length - 1 - i)); }
+    return r;
+  }
+  function calcPassos() {
+    var a = num(S.calcVals.a), b = num(S.calcVals.b), op = S.calcVals.op || '+';
+    if (isNaN(a) || isNaN(b)) return '<p class="empty">Digite os dois números para ver a conta.</p>';
+    var sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
+    var integers = Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 && a < 1e9 && b < 1e9;
+    var title = fmt(a, 6) + ' ' + sym + ' ' + fmt(b, 6) + ' = ';
+    if (op === '/' && b === 0) return out('Não dá', [], 'Dividir por zero não tem resultado.');
+    var res = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
+    if (!integers) return out(title + fmt(res, 6), [], 'Para números com vírgula ou negativos, mostro só o resultado.');
+    var steps = [], run, p;
+    if (op === '+' || op === '-') {
+      var sgn = op === '+' ? 1 : -1; run = a; p = parts(b);
+      if (!p.length) steps.push('Somar ou subtrair zero não muda o número: ' + fmt(a));
+      p.forEach(function (x) { steps.push(fmt(run) + ' ' + sym + ' ' + fmt(x) + ' = ' + fmt(run + sgn * x)); run += sgn * x; });
+      if (p.length > 1) steps.unshift('Quebre ' + fmt(b) + ' em ' + p.map(function (x) { return fmt(x); }).join(' + ') + ' e vá de parte em parte.');
+    } else if (op === '*') {
+      p = parts(b);
+      if (!p.length || a === 0) steps.push('Qualquer número vezes zero é zero.');
+      else if (p.length === 1) steps.push(fmt(a) + ' × ' + fmt(b) + ' = ' + fmt(a * b));
+      else {
+        steps.push('Quebre ' + fmt(b) + ' em ' + p.map(function (x) { return fmt(x); }).join(' + ') + '.');
+        p.forEach(function (x) { steps.push(fmt(a) + ' × ' + fmt(x) + ' = ' + fmt(a * x)); });
+        steps.push('Some os resultados: ' + p.map(function (x) { return fmt(a * x); }).join(' + ') + ' = ' + fmt(a * b));
+      }
+    } else {
+      var q = Math.floor(a / b), r = a % b;
+      steps.push('Quantas vezes ' + fmt(b) + ' cabe em ' + fmt(a) + '? Cabe ' + fmt(q) + ' vezes.');
+      steps.push('Confira: ' + fmt(b) + ' × ' + fmt(q) + ' = ' + fmt(b * q));
+      if (r) { steps.push('Sobra: ' + fmt(a) + ' − ' + fmt(b * q) + ' = ' + fmt(r)); steps.push('Em decimal: ' + fmt(a / b)); }
+      else steps.push('Não sobra nada, a divisão é exata.');
+      return out(r ? fmt(q) + ' e sobra ' + fmt(r) : fmt(q), steps, r ? 'Em decimal dá ' + fmt(a / b) + '.' : '');
+    }
+    return out(title + fmt(res), steps);
+  }
+  function calcPct() {
+    var k = S.calcVals.kind || 'de', x = num(S.calcVals.x), y = num(S.calcVals.y);
+    if (isNaN(x) || isNaN(y)) return '<p class="empty">Preencha os dois campos para ver a conta.</p>';
+    if (k === 'de') {
+      var one = y / 100;
+      return out(fmt(x) + '% de ' + fmt(y) + ' = ' + fmt(one * x), ['Ache 1%: ' + fmt(y) + ' ÷ 100 = ' + fmt(one), 'Multiplique por ' + fmt(x) + ': ' + fmt(one) + ' × ' + fmt(x) + ' = ' + fmt(one * x)]);
+    }
+    if (k === 'quanto') {
+      if (y === 0) return out('Não dá', [], 'O valor total não pode ser zero.');
+      return out(fmt(x) + ' é ' + fmt((x / y) * 100) + '% de ' + fmt(y), ['Divida a parte pelo total: ' + fmt(x) + ' ÷ ' + fmt(y) + ' = ' + fmt(x / y, 4), 'Multiplique por 100: ' + fmt(x / y, 4) + ' × 100 = ' + fmt((x / y) * 100) + '%']);
+    }
+    var d = (y * x) / 100;
+    return out(money(y - d), ['Quanto é o desconto: ' + fmt(x) + '% de ' + fmt(y) + ' = ' + money(d), 'Tire do preço: ' + money(y) + ' − ' + money(d) + ' = ' + money(y - d)], 'Você economiza ' + money(d) + '.');
+  }
+  function calcConta() {
+    var t = num(S.calcVals.total), p = num(S.calcVals.pessoas), g = num(S.calcVals.gorjeta);
+    if (isNaN(g)) g = 0;
+    if (isNaN(t) || isNaN(p)) return '<p class="empty">Preencha o total e o número de pessoas.</p>';
+    if (p < 1) return out('Não dá', [], 'Precisa ter pelo menos uma pessoa.');
+    var tip = (t * g) / 100, all = t + tip;
+    var st = [];
+    if (g) { st.push('Gorjeta: ' + fmt(g) + '% de ' + money(t) + ' = ' + money(tip)); st.push('Total com gorjeta: ' + money(t) + ' + ' + money(tip) + ' = ' + money(all)); }
+    st.push('Divida entre ' + fmt(p, 0) + ': ' + money(all) + ' ÷ ' + fmt(p, 0) + ' = ' + money(all / p));
+    return out(money(all / p) + ' por pessoa', st);
+  }
+  function calcTempo() {
+    var h = '', ini = S.calcVals.inicio, dur = num(S.calcVals.dur), conv = num(S.calcVals.conv);
+    if (ini && !isNaN(dur)) {
+      var hm = ini.split(':'), start = Number(hm[0]) * 60 + Number(hm[1]), end = start + Math.round(dur), days = Math.floor(end / 1440), e = ((end % 1440) + 1440) % 1440;
+      var s = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+      h += out('Termina às ' + s(e), ['Começa às ' + ini + ' e dura ' + fmtMin(dur) + '.', 'Some ' + fmt(dur, 0) + ' minutos ao horário de início: ' + s(e) + (days ? ' (já no dia seguinte)' : '')]);
+    } else h += '<p class="empty">Informe o horário e quantos minutos dura.</p>';
+    if (!isNaN(conv)) {
+      var hh = Math.floor(conv / 60), mm = Math.round(conv % 60);
+      h += '<div style="height:12px"></div>' + out(fmtMin(conv), ['60 minutos formam 1 hora.', fmt(conv, 0) + ' ÷ 60 = ' + fmt(hh, 0) + ' h' + (mm ? ' e sobram ' + fmt(mm, 0) + ' min' : '')]);
+    }
+    return h;
+  }
+  function renderCalc() {
+    var o = $('#calcOut'); if (!o) return;
+    o.innerHTML = S.calc === 'passos' ? calcPassos() : S.calc === 'pct' ? calcPct() : S.calc === 'conta' ? calcConta() : calcTempo();
+  }
+
+  /* ---------- aba Matemática ---------- */
+  var MATS = [['ia', 'Qualquer conta (IA)'], ['q2', 'Equação do 2º grau'], ['q1', 'Equação do 1º grau'], ['r3', 'Regra de três']];
+  function P(n, d) { var s = fmt(n, d === undefined ? 6 : d); return s.charAt(0) === '−' ? '(' + s + ')' : s; }
+  function rnd(n) { return Math.round(n * 1e9) / 1e9; }
+  function fr(a, b) { return '<span class="frac"><span>' + a + '</span><span>' + b + '</span></span>'; }
+  function coef(n, v) { if (n === 1) return v; if (n === -1) return '−' + v; return fmt(n, 6) + v; }
+  function poly(a, b, c) {
+    var s = coef(a, 'x²');
+    if (b !== 0) s += (b < 0 ? ' − ' : ' + ') + coef(Math.abs(b), 'x');
+    if (c !== 0) s += (c < 0 ? ' − ' : ' + ') + fmt(Math.abs(c), 6);
+    return s;
+  }
+
+  function stepsQ2(a, b, c) {
+    if ([a, b, c].some(isNaN)) return { error: 'Preencha a, b e c. Para número negativo, aperte o botão ±.' };
+    if (a === 0) return { error: 'O a não pode ser 0. Troque por outro número.' };
+    var st = [], eqs = poly(a, b, c) + ' = 0', D = rnd(b * b - 4 * a * c), den = 2 * a, m4 = rnd(4 * a * c);
+    st.push({ t: 'Ache os 3 números', why: 'Olhe a sua equação e copie os números com o sinal.',
+      eq: [eqs, 'a = ' + fmt(a, 6) + '   (junto do x²)', 'b = ' + fmt(b, 6) + (b === 0 ? '   (não aparece, vale 0)' : '   (junto do x)'), 'c = ' + fmt(c, 6) + (c === 0 ? '   (não aparece, vale 0)' : '   (sozinho)')] });
+    st.push({ t: 'Monte a conta do delta', why: 'Delta (Δ) é só uma conta. Troque as letras pelos seus números.',
+      eq: ['Δ = b · b − 4 · a · c', 'Δ = ' + P(b) + ' · ' + P(b) + ' − 4 · ' + P(a) + ' · ' + P(c)] });
+    st.push({ t: 'Resolva o delta', why: 'Faça uma conta de cada vez.',
+      eq: [P(b) + ' · ' + P(b) + ' = ' + fmt(b * b, 6), '4 · ' + P(a) + ' · ' + P(c) + ' = ' + fmt(m4, 6), fmt(b * b, 6) + ' − ' + P(m4) + ' = ' + fmt(D, 6)],
+      res: 'Δ = ' + fmt(D, 6), tip: m4 < 0 ? 'tirar um número negativo é o mesmo que somar: ' + fmt(b * b, 6) + ' + ' + fmt(-m4, 6) + '.' : (b < 0 ? 'negativo vezes negativo dá positivo.' : '') });
+    if (D < 0) {
+      st.push({ t: 'Veja o resultado', why: 'Delta negativo: esta equação não tem resposta nos números normais.', res: 'Sem resposta' });
+      return { steps: st, preview: 'Sua equação: ' + eqs };
+    }
+    st.push({ t: 'Veja o resultado', why: D > 0 ? 'Delta positivo: vão sair 2 respostas.' : 'Delta zero: vai sair só 1 resposta.', res: 'Δ = ' + fmt(D, 6) });
+    var sq = Math.sqrt(D), ex = Math.abs(sq - Math.round(sq)) < 1e-9, roots = [], names = [];
+    st.push({ t: 'Ache a raiz do delta', why: ex ? 'Que número vezes ele mesmo dá ' + fmt(D, 6) + '?' : 'Não é um número exato, então uso um valor aproximado.',
+      eq: ['√' + fmt(D, 6) + (ex ? ' = ' : ' ≈ ') + fmt(sq, 4)], res: '√Δ ' + (ex ? '= ' : '≈ ') + fmt(sq, 4) });
+    if (D > 0) {
+      var x1 = (-b + sq) / den, x2 = (-b - sq) / den;
+      roots = [x1, x2]; names = ['x₁', 'x₂'];
+      st.push({ t: 'Ache o primeiro x (com +)', why: 'Use esta conta:',
+        eq: ['x = (−b + √Δ) ÷ (2 · a)', 'Em cima: ' + fmt(-b, 6) + ' + ' + fmt(sq, 4) + ' = ' + fmt(-b + sq, 4), 'Embaixo: 2 · ' + P(a) + ' = ' + fmt(den, 6), fmt(-b + sq, 4) + ' ÷ ' + P(den) + ' = ' + fmt(x1, 4)], res: 'x₁ = ' + fmt(x1, 4) });
+      st.push({ t: 'Ache o segundo x (com −)', why: 'Mesma conta, trocando o + por −.',
+        eq: ['x = (−b − √Δ) ÷ (2 · a)', 'Em cima: ' + fmt(-b, 6) + ' − ' + fmt(sq, 4) + ' = ' + fmt(-b - sq, 4), 'Embaixo: 2 · ' + P(a) + ' = ' + fmt(den, 6), fmt(-b - sq, 4) + ' ÷ ' + P(den) + ' = ' + fmt(x2, 4)], res: 'x₂ = ' + fmt(x2, 4) });
+      st.push({ t: 'Sua resposta', why: 'Estes são os dois valores de x.', res: 'x = ' + fmt(x1, 4) + '  ou  x = ' + fmt(x2, 4) });
+    } else {
+      var x0 = -b / den;
+      roots = [x0]; names = ['x'];
+      st.push({ t: 'Ache o x', why: 'Como a raiz é 0, só falta dividir.', eq: ['x = −b ÷ (2 · a)', fmt(-b, 6) + ' ÷ ' + P(den) + ' = ' + fmt(x0, 4)], res: 'x = ' + fmt(x0, 4) });
+      st.push({ t: 'Sua resposta', why: 'Este é o valor de x.', res: 'x = ' + fmt(x0, 4) });
+    }
+    var ce = [];
+    roots.forEach(function (r, i) {
+      var v = a * r * r + b * r + c; if (Math.abs(v) < 1e-9) v = 0;
+      ce.push(names[i] + ' = ' + fmt(r, 4) + ' → ' + fmt(a * r * r, 4) + ' + ' + P(b * r, 4) + ' + ' + P(c) + ' = ' + fmt(v, 4));
+    });
+    st.push({ t: 'Teste (opcional)', why: 'Troque x pela resposta na equação. Tem que dar 0.', eq: ce, res: '✓ Deu 0, está certo' });
+    return { steps: st, preview: 'Sua equação: ' + eqs };
+  }
+
+  function stepsQ1(a, b, c) {
+    if ([a, b, c].some(isNaN)) return { error: 'Preencha a, b e c. Para número negativo, aperte o botão ±.' };
+    if (a === 0) return { error: 'O a não pode ser 0. Troque por outro número.' };
+    var st = [], lhs = coef(a, 'x') + (b !== 0 ? (b < 0 ? ' − ' : ' + ') + fmt(Math.abs(b), 6) : ''), eqs = lhs + ' = ' + fmt(c, 6), r = rnd(c - b), x = rnd(r / a);
+    st.push({ t: 'Ache os 3 números', why: 'Olhe a sua equação e copie os números com o sinal.',
+      eq: [eqs, 'a = ' + fmt(a, 6) + '   (junto do x)', 'b = ' + fmt(b, 6) + '   (somado ao x)', 'c = ' + fmt(c, 6) + '   (depois do =)'] });
+    if (b !== 0) {
+      var ab = fmt(Math.abs(b), 6);
+      st.push({ t: 'Tire o número que está junto do x', why: b > 0 ? 'O ' + ab + ' está somando. Então subtraia ' + ab + ' dos dois lados.' : 'O ' + ab + ' está subtraindo. Então some ' + ab + ' nos dois lados.',
+        eq: ['Lado do x: sobra ' + coef(a, 'x'), 'Outro lado: ' + fmt(c, 6) + (b > 0 ? ' − ' : ' + ') + ab + ' = ' + fmt(r, 6)], res: coef(a, 'x') + ' = ' + fmt(r, 6) });
+    }
+    st.push({ t: 'Divida por ' + fmt(a, 6), why: 'Agora o x está só com o ' + fmt(a, 6) + '. Divida os dois lados por ele.', eq: [fmt(r, 6) + ' ÷ ' + P(a) + ' = ' + fmt(x, 4)], res: 'x = ' + fmt(x, 4) });
+    st.push({ t: 'Sua resposta', why: 'Este é o valor de x.', res: 'x = ' + fmt(x, 4) });
+    var chk = a * x + b;
+    st.push({ t: 'Teste (opcional)', why: 'Troque x pela resposta. Tem que dar o mesmo número do outro lado do =.', eq: [P(a) + ' · ' + P(x, 4) + ' + ' + P(b) + ' = ' + fmt(chk, 4)], res: Math.abs(chk - c) < 1e-6 ? '✓ Deu ' + fmt(c, 4) + ', está certo' : 'Valor aproximado' });
+    return { steps: st, preview: 'Sua equação: ' + eqs };
+  }
+
+  function stepsR3(A, B, C, mode) {
+    if ([A, B, C].some(isNaN)) return { error: 'Preencha A, B e C com números.' };
+    if (mode === 'direta' && A === 0) return { error: 'O A não pode ser 0 na regra direta.' };
+    if (mode === 'inversa' && C === 0) return { error: 'O C não pode ser 0 na regra inversa.' };
+    var st = [], dir = mode === 'direta', top = dir ? B * C : A * B, bot = dir ? A : C, x = top / bot;
+    st.push({ t: 'Monte a tabela', why: 'Escreva os valores que andam juntos. O x é o que você quer descobrir.', eq: [fmt(A, 6) + '  →  ' + fmt(B, 6), fmt(C, 6) + '  →  x'] });
+    st.push({ t: 'Direta ou inversa?', why: dir ? 'Se um sobe e o outro também sobe, é direta. Exemplo: mais pães, mais dinheiro.' : 'Se um sobe e o outro desce, é inversa. Exemplo: mais pessoas, menos tempo.', res: 'Regra ' + mode });
+    st.push({ t: 'Multiplique', why: dir ? 'Multiplique B por C.' : 'Multiplique A por B.', eq: [dir ? fmt(B, 6) + ' · ' + fmt(C, 6) + ' = ' + fmt(top, 6) : fmt(A, 6) + ' · ' + fmt(B, 6) + ' = ' + fmt(top, 6)], res: fmt(top, 6) });
+    st.push({ t: 'Divida por ' + (dir ? 'A' : 'C'), why: 'Divida o resultado por ' + fmt(bot, 6) + '.', eq: [fmt(top, 6) + ' ÷ ' + fmt(bot, 6) + ' = ' + fmt(x, 4)], res: 'x = ' + fmt(x, 4) });
+    st.push({ t: 'Sua resposta', why: 'Volte ao problema e coloque a unidade certa (reais, minutos, litros...).', res: 'x = ' + fmt(x, 4) });
+    return { steps: st, preview: fmt(A, 6) + ' → ' + fmt(B, 6) + ' ; ' + fmt(C, 6) + ' → x' };
+  }
+
+
+  /* ---------- IA de matemática ---------- */
+  function askAI(prompt) {
+    var u = window.FL_CONFIG && window.FL_CONFIG.aiUrl;
+    if (!u || !window.FLfb || !S.user) return null;
+    return window.FLfb.token().then(function (t) {
+      return fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t }, body: JSON.stringify({ prompt: prompt }) });
+    }).then(function (r) { if (!r.ok) throw { code: 'http' }; return r.json(); })
+      .then(function (j) { return JSON.parse(String(j.text || '').replace(/```json|```/g, '').trim()); });
+  }
+  function histHtml() {
+    if (!S.hist || !S.hist.length) return '';
+    return '<div><span class="label">Suas contas recentes</span><div class="seg" style="margin-top:6px">' + S.hist.map(function (h) { return '<button type="button" class="chip" data-act="iaex" data-q="' + esc(h) + '">' + esc(h) + '</button>'; }).join('') + '</div></div>';
+  }
+  function refreshHist() {
+    if (!window.FLfb || !S.user) return;
+    window.FLfb.loadHistory().then(function (h) { S.hist = h; var m = $('#matForm'); if (m && S.tab === 'mat' && S.mat.topic === 'ia') m.innerHTML = matForm(); }).catch(function () {});
+  }
+  function saveHist(q, r) {
+    if (!window.FLfb || !S.user) return;
+    window.FLfb.saveItem({ q: q, resposta: String(r.resposta || '').slice(0, 200), nivel: S.mat.vals.ilvl || 'facil' }).then(refreshHist).catch(function () {});
+  }
+  function authMsg(m) { var e = $('#authMsg'); if (e) e.textContent = m || ''; }
+  function authErr(er) {
+    var c = er && er.code || '', M = { 'auth/invalid-credential': 'Email ou senha incorretos.', 'auth/email-already-in-use': 'Este email já tem conta. Use “Entrar”.', 'auth/weak-password': 'A senha precisa ter 6 ou mais caracteres.', 'auth/invalid-email': 'Email inválido.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.' };
+    var h = location.hostname || 'este endereço';
+    M['auth/unauthorized-domain'] = 'O endereço “' + h + '” não está autorizado. No Firebase, em Authentication > Configurações > Domínios autorizados, adicione: ' + h;
+    M['auth/operation-not-allowed'] = 'Este tipo de login não está ativado. No Firebase, em Authentication > Método de login, ative Google e E-mail/senha.';
+    M['auth/popup-blocked'] = 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.';
+    M['auth/operation-not-supported-in-this-environment'] = 'Abra o app por um endereço http (localhost ou GitHub Pages), não direto do arquivo.';
+    M['auth/network-request-failed'] = 'Sem conexão com o Firebase. Confira a internet.';
+    authMsg(c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? '' : (M[c] || 'Não deu certo' + (c ? ' (' + c + ')' : '') + '. Tente de novo.'));
+  }
+  function authGo(kind) {
+    if (!window.FLfb) { authMsg('Firebase ainda não configurado: preencha FL_CONFIG no arquivo.'); return; }
+    authMsg('');
+    if (kind === 'google') {
+      if (location.protocol === 'file:') { authMsg('Abra o app por um endereço http (localhost ou GitHub Pages), não direto do arquivo.'); return; }
+      window.FLfb.google().catch(authErr); return;
+    }
+    var e = $('#authMail').value.trim(), p = $('#authPass').value;
+    if (!e || !p) { authMsg('Preencha email e senha.'); return; }
+    window.FLfb[kind](e, p).catch(authErr);
+  }
+  /* ---------- contas simples: resolve sem IA, em qualquer lugar ---------- */
+  function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function localSolve(q) {
+    var t = String(q).toLowerCase().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    var N = '(-?\\d+(?:\\.\\d+)?)', m;
+    var lv = S.mat.vals.ilvl || 'facil', hi = lv === 'facil' ? 20 : lv === 'medio' ? 100 : 500, hm = lv === 'facil' ? 9 : lv === 'medio' ? 25 : 99;
+    m = t.match(new RegExp('^' + N + ' ?% (?:de|of) ' + N + '$'));
+    if (m) return lsPct(+m[1], +m[2], hi);
+    m = t.match(new RegExp('^x ?([+-]) ?' + N + ' ?= ?' + N + '$'));
+    if (m) return lsEq(m[1] === '+' ? +m[2] : -m[2], +m[3], hi);
+    m = t.match(new RegExp('^' + N + ' ?([-+×x*÷/]) ?' + N + '$'));
+    if (m) return lsOp(+m[1], m[2], +m[3], hi, hm);
+    return null;
+  }
+  function lsOp(a, o, b, hi, hm) {
+    var k = o === '+' ? 'p' : o === '-' ? 'm' : (o === '÷' || o === '/') ? 'd' : 't';
+    if (k === 'd' && b === 0) return { erro: 'Não dá para dividir por zero. Tente outro número.' };
+    var sym = { p: '+', m: '−', t: '×', d: '÷' }[k], nome = { p: 'soma', m: 'subtração', t: 'multiplicação', d: 'divisão' }[k];
+    var r = rnd(k === 'p' ? a + b : k === 'm' ? a - b : k === 't' ? a * b : a / b);
+    var A = fmt(a, 4), B = fmt(b, 4), R = fmt(r, 4), conta = A + ' ' + sym + ' ' + B + ' = ' + R;
+    var what = { p: 'Somar é juntar as duas quantidades.', m: 'Subtrair é tirar uma quantidade da outra.', t: 'Multiplicar é repetir: ' + A + ' repetido ' + B + ' vezes.', d: 'Dividir é repartir ' + A + ' em ' + B + ' partes iguais.' }[k];
+    var inv = { p: R + ' − ' + B + ' = ' + A, m: R + ' + ' + B + ' = ' + A, t: b === 0 ? '' : R + ' ÷ ' + B + ' = ' + A, d: R + ' × ' + B + ' = ' + A }[k];
+    var ex = [], i, x, y, z, ans;
+    for (i = 0; i < 3; i++) {
+      if (k === 't') { x = rint(2, hm + i * 2); y = rint(2, hm); ans = x * y; }
+      else if (k === 'd') { y = rint(2, Math.min(hm, 12)); z = rint(2, hm + i * 2); x = y * z; ans = z; }
+      else { x = rint(2, hi + i * 5); y = rint(1, hi); if (k === 'm' && y > x) { z = x; x = y; y = z; } ans = k === 'p' ? x + y : x - y; }
+      ex.push({ q: fmt(x, 4) + ' ' + sym + ' ' + fmt(y, 4), a: fmt(x, 4) + ' ' + sym + ' ' + fmt(y, 4) + ' = ' + fmt(ans, 4), dica: what, min: 2 });
+    }
+    var ps = [
+      { t: 'Veja a conta', why: 'São dois números e uma operação: ' + nome + '.', eq: [A + ' ' + sym + ' ' + B] },
+      { t: 'O que a ' + nome + ' faz', why: what },
+      { t: 'Faça a conta', why: 'Calcule com calma, um número de cada vez.', eq: [conta], res: 'Resultado: ' + R }
+    ];
+    if (inv) ps.push({ t: 'Confira', why: 'Faça a conta inversa. Tem que voltar ao primeiro número.', eq: [inv], res: '✓ Voltou a ' + A });
+    return { passos: ps, resposta: conta, exercicios: ex };
+  }
+  function lsPct(p, n, hi) {
+    var r = rnd(n * p / 100), P = fmt(p, 4), Nn = fmt(n, 4), R = fmt(r, 4), ex = [], pl = [10, 20, 25, 50], i, pp, nn;
+    for (i = 0; i < 3; i++) { pp = pl[rint(0, 3)]; nn = rint(1, Math.max(2, Math.floor(hi / 4))) * 10; ex.push({ q: pp + '% de ' + nn, a: pp + '% de ' + nn + ' = ' + fmt(nn * pp / 100, 4), dica: 'Divida o percentual por 100 e multiplique.', min: 2 }); }
+    return { passos: [
+      { t: 'Veja a conta', why: 'Queremos ' + P + '% de ' + Nn + '.', eq: [P + '% de ' + Nn] },
+      { t: 'Transforme em número', why: 'Por cento quer dizer “de cada 100”. Então ' + P + '% é ' + P + ' ÷ 100.', eq: [P + ' ÷ 100 = ' + fmt(p / 100, 4)] },
+      { t: 'Multiplique', why: 'Agora multiplique esse número pelo total.', eq: [fmt(p / 100, 4) + ' × ' + Nn + ' = ' + R], res: R }
+    ], resposta: P + '% de ' + Nn + ' = ' + R, exercicios: ex };
+  }
+  function lsEq(b, c, hi) {
+    var x = rnd(c - b), B = fmt(Math.abs(b), 4), C = fmt(c, 4), X = fmt(x, 4), sg = b >= 0 ? '+' : '−', ex = [], i, x0, bb, ng, cc;
+    for (i = 0; i < 3; i++) { x0 = rint(2, hi); bb = rint(1, hi); ng = rint(0, 1); cc = ng ? x0 - bb : x0 + bb; ex.push({ q: 'x ' + (ng ? '−' : '+') + ' ' + bb + ' = ' + cc, a: 'x = ' + x0, dica: 'Deixe o x sozinho: faça a operação contrária nos dois lados.', min: 2 }); }
+    return { passos: [
+      { t: 'Veja a equação', why: 'Queremos descobrir quanto vale x.', eq: ['x ' + sg + ' ' + B + ' = ' + C] },
+      { t: 'Deixe o x sozinho', why: b >= 0 ? 'O ' + B + ' está somando. Subtraia ' + B + ' dos dois lados.' : 'O ' + B + ' está subtraindo. Some ' + B + ' nos dois lados.', eq: ['x = ' + C + (b >= 0 ? ' − ' : ' + ') + B + ' = ' + X], res: 'x = ' + X },
+      { t: 'Teste', why: 'Troque x pela resposta. Tem que dar o número depois do =.', eq: [X + ' ' + sg + ' ' + B + ' = ' + C], res: '✓ Deu ' + C }
+    ], resposta: 'x = ' + X, exercicios: ex };
+  }
+  function exMin(e) { var m = parseInt(e && e.min, 10); return m > 0 && m <= 90 ? m : 5; }
+  function iaSteps() {
+    var d = S.ia;
+    if (!d) return { error: 'Escreva uma conta acima e aperte “Explicar”.' };
+    if (d.loading) return { error: 'Pensando na explicação… pode levar alguns segundos.' };
+    if (d.error) return { error: esc(d.error) };
+    var st = (d.passos || []).map(function (p) {
+      return { t: esc(p.t || 'Passo'), why: p.why ? esc(p.why) : '', eq: (p.eq || []).map(esc), res: p.res ? esc(p.res) : '', tip: p.tip ? esc(p.tip) : '' };
+    });
+    st.push({ t: 'Sua resposta', why: 'Este é o resultado final.', res: esc(d.resposta || '') });
+    var ex = d.exercicios || [];
+    if (ex.length) {
+      var h = '<div class="exlist">';
+      ex.forEach(function (e, i) {
+        h += '<div class="ex"><p class="label">Exercício ' + (i + 1) + '</p><p class="why">' + esc(e.q) + '</p>' +
+          (e.dica ? '<p class="small muted">Dica: ' + esc(e.dica) + '</p>' : '') +
+          '<div class="row"><button class="btn warm sm" data-act="exstart" data-i="' + i + '">⏱ Começar · ' + exMin(e) + ' min</button></div><details><summary>Ver a resposta</summary><div class="reshl">' + esc(e.a) + '</div></details></div>';
+      });
+      st.push({ t: 'Agora é a sua vez', why: 'Tente no papel primeiro. Só depois abra a resposta.', html: h + '</div>' });
+    }
+    return { steps: st };
+  }
+  function iaRun() {
+    var q = String(S.mat.vals.iaq || '').trim();
+    if (!q || (S.ia && S.ia.loading)) return;
+    var loc = localSolve(q);
+    if (loc) {
+      S.ia = loc.erro ? { error: loc.erro } : loc; S.mat.step = 0; renderMat();
+      if (!loc.erro && typeof saveHist === 'function') saveHist(q, loc);
+      return;
+    }
+    S.ia = { loading: true }; S.mat.step = 0; renderMat();
+    var prompt = 'Você é um professor de matemática paciente. Explique a conta do aluno como se ele fosse iniciante total e tivesse TDAH: passos bem pequenos (uma ideia por passo), frases curtas e diretas, sem jargão (se usar um termo, explique em palavras simples), nada de textão.\n' +
+      'Responda SOMENTE com JSON válido, sem markdown, neste formato:\n' +
+      '{"passos":[{"t":"título curto do passo","why":"1 ou 2 frases simples explicando o que fazer e por quê","eq":["linha de conta","outra linha"],"res":"resultado deste passo (opcional)","tip":"lembrete curto (opcional)"}],"resposta":"resposta final com unidade se houver","exercicios":[{"q":"enunciado","min":5,"dica":"dica curta","a":"resposta com o resultado e o caminho em uma frase"}]}\n' +
+      'Regras: português do Brasil; no máximo 10 passos; se o problema for difícil ou de texto, comece com o passo "O que ele pede?" (separando os dados) e depois um passo "Qual é o plano?" antes de calcular; "min" é o tempo sugerido em minutos (número inteiro) para resolver o exercício, conforme a dificuldade; use os símbolos · ÷ − √ ² e vírgula decimal; sem HTML e sem emojis; se fizer sentido, inclua um passo final de conferência; crie 3 exercícios do mesmo tipo com números diferentes, do mais fácil ao mais difícil; confira todas as contas antes de responder. ' +
+      'Se o texto não for um problema de matemática, responda {"erro":"mensagem curta pedindo uma conta"}.\n\nNível pedido: ' + ({ facil: 'FÁCIL. Use só números pequenos e inteiros, uma operação por vez, explicações curtíssimas e exercícios bem simples, parecidos com a conta do aluno.', medio: 'MÉDIO. Exercícios um pouco mais trabalhosos que a conta do aluno.', dificil: 'DIFÍCIL. Exercícios desafiadores, com mais de uma etapa.' })[S.mat.vals.ilvl || 'facil'] + '\n\nConta do aluno: ' + q;
+    var done = function (v) { S.ia = v; S.mat.step = 0; if (S.tab === 'mat' && S.mat.topic === 'ia') renderMat(); };
+    var use = window.claude && window.claude.use ? window.claude.use('sample') : Promise.resolve(null);
+    use.then(function (sample) {
+      var call = sample ? sample.json(prompt, { modelTier: 'default' }) : askAI(prompt);
+      if (!call) { done({ error: 'Esta conta precisa da IA, que ainda não está configurada (aiUrl em FL_CONFIG). Contas simples, como “12 + 7”, funcionam sem IA.' }); return; }
+      return call.then(function (r) {
+        if (!r || r.erro) done({ error: (r && r.erro) || 'Não consegui entender. Tente escrever a conta de outro jeito.' });
+        else if (!r.passos || !r.passos.length) done({ error: 'A resposta veio incompleta. Aperte “Explicar” de novo.' });
+        else { done(r); saveHist(q, r); }
+      });
+    }).catch(function (err) {
+      done({ error: err && err.code === 'not_granted' ? 'Você não liberou a IA. Aperte “Explicar” e aceite a permissão.' : err && err.code === 'rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco e tente de novo.' : 'Algo deu errado. Aperte “Explicar” para tentar de novo.' });
+    });
+  }
+
+  function mnum(id) { return num(S.mat.vals[id]); }
+  function matSteps() {
+    var t = S.mat.topic;
+    if (t === 'ia') return iaSteps();
+    if (t === 'q2') return stepsQ2(mnum('qa'), mnum('qb'), mnum('qc'));
+    if (t === 'q1') return stepsQ1(mnum('la'), mnum('lb'), mnum('lc'));
+    return stepsR3(mnum('ra'), mnum('rb'), mnum('rc'), S.mat.vals.rmode || 'direta');
+  }
+  function mi(id, label, ph, signed) {
+    var v = S.mat.vals[id]; if (v === undefined) v = '';
+    return '<div class="field"><span>' + label + '</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" value="' + esc(v) + '" placeholder="' + ph + '" aria-label="' + esc(label) + '">' +
+      (signed ? '<button type="button" class="btn pm" data-act="flip" data-id="' + id + '" aria-label="Trocar o sinal">±</button>' : '') + '</div></div>';
+  }
+  function matForm() {
+    var t = S.mat.topic, h = '';
+    if (t === 'ia') return '<p class="muted">Escreva qualquer conta ou problema. Eu explico como se fosse a primeira vez e, no final, você treina com exercícios.</p>' +
+      '<div class="row" style="flex-wrap:nowrap"><input type="text" id="iaq" autocomplete="off" value="' + esc(S.mat.vals.iaq || '') + '" placeholder="Ex.: (3 + 5) · 2 − 4 ÷ 2" aria-label="Sua conta ou problema">' +
+      '<button type="button" class="btn primary" data-act="iago">Explicar</button></div>' +
+      '<div class="row"><label class="field" style="flex:0 0 120px"><span>Tempo (min)</span><input type="number" id="iamin" min="1" max="180" value="' + esc(S.mat.vals.iamin || '10') + '"></label><button type="button" class="btn warm" data-act="iatimer" style="align-self:flex-end">⏱ Começar cronômetro</button></div>' +
+      '<p class="small muted">Dá para escrever também em frase: “quanto é 15% de 80?”</p>' +
+      '<div><span class="label">Nível</span><div class="seg" style="margin-top:6px">' + [['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']].map(function (l) { return '<button type="button" class="chip" data-act="ilvl" data-l="' + l[0] + '" aria-pressed="' + ((S.mat.vals.ilvl || 'facil') === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div><span class="label">Contas fáceis para testar</span><div class="seg" style="margin-top:6px">' + ['12 + 7', '50 − 18', '9 × 6', '48 ÷ 6', '20% de 50', 'x + 5 = 12'].map(function (q) { return '<button type="button" class="chip" data-act="iaex" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>' + histHtml();
+    if (t === 'q2') h = '<p class="muted">Digite os números da sua equação, no formato <b>ax² + bx + c = 0</b>.</p><div class="row grow">' + mi('qa', 'a (junto do x²)', '1', true) + mi('qb', 'b (junto do x)', '-5', true) + mi('qc', 'c (sozinho)', '6', true) + '</div>';
+    else if (t === 'q1') h = '<p class="muted">Digite os números da sua equação, no formato <b>ax + b = c</b>.</p><div class="row grow">' + mi('la', 'a (junto do x)', '3', true) + mi('lb', 'b (somado)', '5', true) + mi('lc', 'c (depois do =)', '20', true) + '</div>';
+    else {
+      var md = S.mat.vals.rmode || 'direta';
+      h = '<p class="muted">Se <b>A</b> corresponde a <b>B</b>, então <b>C</b> corresponde a quanto?</p><div class="row grow">' + mi('ra', 'A', '4', false) + mi('rb', 'B', '12', false) + mi('rc', 'C', '10', false) + '</div>' +
+        '<label class="field"><span>Tipo</span><select id="rmode"><option value="direta"' + (md === 'direta' ? ' selected' : '') + '>Direta (as duas crescem juntas)</option><option value="inversa"' + (md === 'inversa' ? ' selected' : '') + '>Inversa (uma cresce, a outra diminui)</option></select></label>';
+    }
+    return h + '<p class="small muted"><span id="matPrev"></span></p><p class="small muted">Os números preenchidos são um exemplo. Troque pelos seus.</p>';
+  }
+  function viewMat() {
+    var h = '<section class="card"><h2>Matemática, um passo por vez</h2><p class="muted">Um passo por vez. Leia, faça, e aperte “Próximo passo”.</p><div class="seg">';
+    MATS.forEach(function (m) { h += '<button class="chip" aria-pressed="' + (S.mat.topic === m[0]) + '" data-act="mtopic" data-topic="' + m[0] + '">' + m[1] + '</button>'; });
+    return h + '</div></section><section class="card" id="matForm">' + matForm() + '</section><section id="matOut" class="panel"></section>';
+  }
+  function stepBody(s) {
+    var h = '';
+    if (s.why) h += '<p class="why">' + s.why + '</p>';
+    if (s.eq && s.eq.length) h += '<div class="eqbox">' + s.eq.map(function (l) { return '<div class="eqline">' + l + '</div>'; }).join('') + '</div>';
+    if (s.res) h += '<div class="reshl">' + s.res + '</div>';
+    if (s.tip) h += '<p class="muted">Lembrete: ' + s.tip + '</p>';
+    if (s.html) h += s.html;
+    return h;
+  }
+  function renderMat() {
+    var o = $('#matOut'); if (!o) return;
+    var r = matSteps(), prev = $('#matPrev'); if (prev) prev.textContent = r.preview || '';
+    if (r.error) { o.innerHTML = '<div class="card"><p class="empty">' + r.error + '</p></div>'; return; }
+    var st = r.steps, n = st.length, M = S.mat;
+    if (M.step >= n) M.step = n - 1; if (M.step < 0) M.step = 0;
+    var i = M.step, s = st[i], h;
+    if (M.all) {
+      h = '<div class="card"><div class="row" style="justify-content:space-between"><h2>Todos os passos</h2><button class="btn sm" data-act="mall">Ver um por vez</button></div><ol class="steps allsteps">';
+      st.forEach(function (x) { h += '<li><h3>' + x.t + '</h3>' + stepBody(x) + '</li>'; });
+      o.innerHTML = h + '</ol></div>';
+      return;
+    }
+    o.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between"><span class="label">Passo ' + (i + 1) + ' de ' + n + '</span><button class="btn ghost sm" data-act="mall">Ver todos</button></div>' +
+      '<div class="bar"><i style="width:' + ((i + 1) / n * 100) + '%"></i></div><h2>' + s.t + '</h2>' + stepBody(s) +
+      '<div class="row"><button class="btn bigbtn" style="flex:1" data-act="mprev"' + (i === 0 ? ' disabled' : '') + '>← Voltar</button>' +
+      (i < n - 1 ? '<button class="btn primary bigbtn" style="flex:2" data-act="mnext">Próximo passo →</button>' : '<button class="btn warm bigbtn" style="flex:2" data-act="mrestart">Ver de novo do início</button>') + '</div></div>';
+  }
+
+  /* ---------- render geral ---------- */
+  function render() {
+    ['hoje', 'dividir', 'contas', 'mat'].forEach(function (t) { $('#tab-' + t).setAttribute('aria-selected', S.tab === t); });
+    $('#view').innerHTML = S.tab === 'hoje' ? viewHoje() : S.tab === 'dividir' ? viewDividir() : S.tab === 'contas' ? viewContas() : viewMat();
+    if (S.tab === 'contas') renderCalc();
+    if (S.tab === 'mat') renderMat();
+  }
+  $('#dateLine').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  /* ---------- eventos ---------- */
+  function findTask(id) { return S.tasks.filter(function (t) { return t.id === id; })[0]; }
+  function findStep(id) { return S.big.steps.filter(function (t) { return t.id === id; })[0]; }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+    if (act === 'tab') { S.tab = el.getAttribute('data-tab'); render(); return; }
+    if (act === 'calc') { S.calc = el.getAttribute('data-mode'); render(); return; }
+    if (act === 'mtopic') { S.mat.topic = el.getAttribute('data-topic'); S.mat.step = 0; S.mat.all = false; render(); return; }
+    if (act === 'theme') { var tv = el.getAttribute('data-t'); try { localStorage.setItem('foco-leve-theme', tv); } catch (er) {} applyTheme(tv); if (window.FLfb) window.FLfb.savePrefs({ theme: tv }).catch(function () {}); return; }
+    if (act === 'iago') { iaRun(); return; }
+    if (act === 'gLogin') { authGo('google'); return; }
+    if (act === 'eLogin') { authGo('login'); return; }
+    if (act === 'eSignup') { authGo('signup'); return; }
+    if (act === 'logout') { if (window.FLfb) window.FLfb.logout(); return; }
+    if (act === 'ilvl') { S.mat.vals.ilvl = el.getAttribute('data-l'); render(); if (window.FLfb) window.FLfb.savePrefs({ ilvl: S.mat.vals.ilvl }).catch(function () {}); return; }
+    if (act === 'iaex') { var qx = el.getAttribute('data-q'); S.mat.vals.iaq = qx; var qf = $('#iaq'); if (qf) qf.value = qx; iaRun(); return; }
+    if (act === 'iatimer') { startTimer(String(S.mat.vals.iaq || '').trim() || 'Minha questão', parseInt(S.mat.vals.iamin, 10) || 10, null); return; }
+    if (act === 'exstart') { var xi = +el.getAttribute('data-i'); startTimer('Exercício ' + (xi + 1), exMin(S.ia && S.ia.exercicios && S.ia.exercicios[xi]), null); return; }
+    if (act === 'mnext') { S.mat.step++; renderMat(); return; }
+    if (act === 'mprev') { S.mat.step--; renderMat(); return; }
+    if (act === 'mrestart') { S.mat.step = 0; renderMat(); return; }
+    if (act === 'mall') { S.mat.all = !S.mat.all; renderMat(); return; }
+    if (act === 'flip') {
+      var cur = String(S.mat.vals[id] || '').trim(), nv = /^[-−]/.test(cur) ? cur.slice(1) : '-' + cur;
+      S.mat.vals[id] = nv; var fi = document.getElementById(id); if (fi) fi.value = nv; S.mat.step = 0; renderMat(); return;
+    }
+    if (act === 'toggleTask') { var t = findTask(id); t.done = !t.done; if (t.done && T.ref && T.ref.id === id) stopTimer(); save(); render(); return; }
+    if (act === 'delTask') { S.tasks = S.tasks.filter(function (x) { return x.id !== id; }); save(); render(); return; }
+    if (act === 'clearExamples') { S.tasks = S.tasks.filter(function (x) { return !x.example; }); save(); render(); return; }
+    if (act === 'focusTask') { var ft = findTask(id); startTimer(ft.text, ft.mins || 25, { kind: 'task', id: id }); return; }
+    if (act === 'toggleStep') { var s = findStep(id); s.done = !s.done; save(); render(); return; }
+    if (act === 'delStep') { S.big.steps = S.big.steps.filter(function (x) { return x.id !== id; }); save(); render(); return; }
+    if (act === 'focusStep') { var fs = findStep(id); startTimer(fs.text, fs.mins || 10, { kind: 'step', id: id }); return; }
+    if (act === 'template') { S.big = fromTemplate(el.getAttribute('data-name')); save(); render(); return; }
+    if (act === 'clearBig') { S.big = { title: '', steps: [] }; save(); render(); return; }
+    if (act === 'sendToday') {
+      var title = S.big.title ? S.big.title + ': ' : '';
+      S.big.steps.filter(function (x) { return !x.done; }).forEach(function (x) { S.tasks.push({ id: nid(), text: title + x.text, mins: x.mins, done: false }); });
+      S.tab = 'hoje'; save(); render(); return;
+    }
+    if (act === 'tpause') { if (T.running) { T.running = false; T.left = Math.max(0, Math.round((T.end - Date.now()) / 1000)); clearInterval(T.iv); } else { T.running = true; T.end = Date.now() + T.left * 1000; T.iv = setInterval(tick, 500); } renderTimer(); return; }
+    if (act === 'tplus') {
+      T.total = (T.finished ? 0 : T.left) + 300; T.left = T.total; T.end = Date.now() + T.left * 1000; T.running = true; T.finished = false;
+      clearInterval(T.iv); T.iv = setInterval(tick, 500); renderTimer(); return;
+    }
+    if (act === 'tdone') {
+      var r = T.ref; stopTimer();
+      if (r && r.kind === 'task') { var tt = findTask(r.id); if (tt) tt.done = true; }
+      if (r && r.kind === 'step') { var ss = findStep(r.id); if (ss) ss.done = true; }
+      save(); render(); return;
+    }
+    if (act === 'tstop') { stopTimer(); return; }
+  });
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'iaq') { e.preventDefault(); iaRun(); } });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'taskForm') {
+      var text = $('#taskText').value.trim(); if (!text) return;
+      var m = parseInt($('#taskMins').value, 10);
+      S.tasks.push({ id: nid(), text: text, mins: m > 0 ? m : 0, done: false }); save(); render();
+      var f = $('#taskText'); if (f) f.focus();
+    }
+    if (e.target.id === 'stepForm') {
+      var tx = $('#stepText').value.trim(); if (!tx) return;
+      var mm = parseInt($('#stepMins').value, 10);
+      S.big.steps.push({ id: nid(), text: tx, mins: mm > 0 ? mm : 10, done: false }); save(); render();
+      var f2 = $('#stepText'); if (f2) f2.focus();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'bigTitle') { S.big.title = t.value; save(); return; }
+    if (S.tab === 'mat' && (t.id === 'iaq' || t.id === 'iamin')) { S.mat.vals.iaq = t.value; return; }
+    if (S.tab === 'mat' && t.id && t.closest('#matForm')) { S.mat.vals[t.id] = t.value; S.mat.step = 0; renderMat(); return; }
+    if (S.tab === 'contas' && t.id && t.closest('#calcForm')) {
+      S.calcVals[t.id] = t.value;
+      renderCalc();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.getAttribute && t.getAttribute('data-step')) {
+      var s = findStep(t.getAttribute('data-step')); var v = parseInt(t.value, 10);
+      if (s) { s.mins = v > 0 ? v : 1; save(); var b = bigTotals(); $('#bigSum').textContent = b.done + ' de ' + b.n + ' feitos · faltam ' + fmtMin(b.left) + ' · total ' + fmtMin(b.total); }
+      return;
+    }
+    if (S.tab === 'contas' && (t.id === 'op' || t.id === 'kind')) {
+      S.calcVals[t.id] = t.value;
+      $('#calcForm').innerHTML = calcForm();
+      renderCalc();
+    }
+  });
+
+  function applyTheme(v) {
+    var r = document.documentElement;
+    if (v === 'light' || v === 'dark') r.setAttribute('data-theme', v); else r.removeAttribute('data-theme');
+    document.querySelectorAll('#themeSeg .chip').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-t') === v); });
+  }
+  var savedTheme = 'auto'; try { savedTheme = localStorage.getItem('foco-leve-theme') || 'auto'; } catch (er) {}
+  applyTheme(savedTheme);
+  window.onFLUser = function (u, why) {
+    S.user = u || null;
+    var box = $('#authBox'), bar = $('#userBar'); if (box) box.hidden = !!u; if (bar) bar.hidden = !u;
+    if (why === 'config') authMsg('Firebase ainda não configurado: preencha FL_CONFIG no arquivo.');
+    if (!u) { S.hist = []; S.ia = null; return; }
+    var m = $('#userMail'); if (m) m.textContent = u.email || u.displayName || '';
+    window.FLfb.loadPrefs().then(function (p) {
+      if (p) {
+        if (p.theme) { try { localStorage.setItem('foco-leve-theme', p.theme); } catch (er) {} applyTheme(p.theme); }
+        if (p.ilvl) S.mat.vals.ilvl = p.ilvl;
+      }
+      render();
+    }).catch(function () {});
+    refreshHist();
+  };
+  render();
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const cfg = window.FL_CONFIG && window.FL_CONFIG.firebase;
+if (!cfg || !cfg.apiKey || cfg.apiKey.indexOf("COLE") === 0) {
+  window.onFLUser && window.onFLUser(null, "config");
+} else {
+  const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+  const mine = (...p) => [db, "users", auth.currentUser.uid, ...p];
+  window.FLfb = {
+    google: () => signInWithPopup(auth, new GoogleAuthProvider()),
+    login: (e, p) => signInWithEmailAndPassword(auth, e, p),
+    signup: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+    logout: () => signOut(auth),
+    token: () => auth.currentUser.getIdToken(),
+    savePrefs: async (o) => { if (auth.currentUser) await setDoc(doc(...mine("meta", "prefs")), o, { merge: true }); },
+    loadPrefs: async () => { const s = await getDoc(doc(...mine("meta", "prefs"))); return s.exists() ? s.data() : null; },
+    saveItem: async (o) => { await addDoc(collection(...mine("history")), { ...o, at: serverTimestamp() }); },
+    loadHistory: async () => {
+      const s = await getDocs(query(collection(...mine("history")), orderBy("at", "desc"), limit(8)));
+      const seen = new Set(), r = [];
+      s.forEach((d) => { const q = d.data().q; if (q && !seen.has(q)) { seen.add(q); r.push(q); } });
+      return r;
+    }
+  };
+  onAuthStateChanged(auth, (u) => window.onFLUser && window.onFLUser(u));
+}
+</script>
+</body></html>
